@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Login — Review Analyzer</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f0f8;
+       display:flex;align-items:center;justify-content:center;min-height:100vh}
+
+  .card{display:flex;width:820px;min-height:520px;border-radius:20px;
+        overflow:hidden;box-shadow:0 20px 60px rgba(100,60,180,.25)}
+
+  /* ── LEFT PANEL ── */
+  .left{width:300px;flex-shrink:0;
+        background:linear-gradient(160deg,#a855f7 0%,#ec4899 60%,#f97316 100%);
+        position:relative;overflow:hidden;padding:36px 28px;
+        display:flex;flex-direction:column;justify-content:space-between}
+
+  /* blob shapes */
+  .left::before{content:'';position:absolute;width:260px;height:260px;
+    border-radius:50%;background:rgba(255,255,255,.12);top:-60px;left:-60px}
+  .left::after{content:'';position:absolute;width:200px;height:200px;
+    border-radius:50%;background:rgba(255,255,255,.10);bottom:-40px;right:-50px}
+
+  .left-top{position:relative;z-index:1}
+  .left-top h3{color:#fff;font-size:1rem;font-weight:600;margin-bottom:20px;
+               letter-spacing:.5px}
+
+  .social-link{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.85);
+               font-size:.88rem;padding:7px 0;text-decoration:none;
+               transition:color .2s}
+  .social-link:hover{color:#fff}
+  .social-link i{width:18px;text-align:center}
+
+  .tab-area{position:relative;z-index:1;display:flex;flex-direction:column;gap:4px}
+  .tab{padding:14px 22px;border-radius:12px 0 0 12px;cursor:pointer;
+       font-size:1rem;font-weight:600;transition:background .2s;
+       color:rgba(255,255,255,.7)}
+  .tab.active{background:#fff;color:#7c3aed;border-radius:12px 0 0 12px}
+  .tab:not(.active):hover{background:rgba(255,255,255,.15);color:#fff}
+
+  .left-footer{position:relative;z-index:1;
+               color:rgba(255,255,255,.55);font-size:.72rem}
+
+  /* ── RIGHT PANEL ── */
+  .right{flex:1;background:#fff;display:flex;flex-direction:column;
+         align-items:center;justify-content:center;padding:48px 52px}
+
+  .logo-wrap{text-align:center;margin-bottom:32px}
+  .logo-hex{width:64px;height:64px;margin:0 auto 10px}
+  .logo-hex svg{width:64px;height:64px}
+  .brand{font-size:2rem;font-weight:700;
+         background:linear-gradient(135deg,#a855f7,#ec4899);
+         -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+  .form-group{width:100%;margin-bottom:18px;position:relative}
+  .form-group i.icon{position:absolute;left:0;top:50%;transform:translateY(-50%);
+                     color:#c4b5fd;font-size:.9rem}
+  .form-group input{width:100%;border:none;border-bottom:1.5px solid #e2e8f0;
+                    padding:10px 32px;font-size:.95rem;outline:none;
+                    background:transparent;color:#1e293b;transition:border-color .2s}
+  .form-group input:focus{border-bottom-color:#a855f7}
+  .form-group input::placeholder{color:#c4b5fd}
+  .eye-btn{position:absolute;right:0;top:50%;transform:translateY(-50%);
+           background:none;border:none;cursor:pointer;color:#c4b5fd;font-size:.9rem}
+  .eye-btn:hover{color:#a855f7}
+
+  .btn-main{width:100%;padding:13px;border:none;border-radius:10px;
+            background:linear-gradient(135deg,#7c3aed,#a855f7);
+            color:#fff;font-size:1rem;font-weight:600;cursor:pointer;
+            margin-top:6px;transition:opacity .2s;letter-spacing:.3px}
+  .btn-main:hover{opacity:.9}
+  .btn-main:disabled{opacity:.6;cursor:not-allowed}
+
+  .divider{display:flex;align-items:center;gap:12px;margin:20px 0;width:100%}
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:#e2e8f0}
+  .divider span{width:8px;height:8px;border-radius:50%;background:#e2e8f0;display:block}
+
+  .social-btns{display:flex;gap:16px;width:100%}
+  .btn-social{flex:1;padding:10px;border:1.5px solid #e2e8f0;border-radius:10px;
+              background:#fff;font-size:.88rem;font-weight:600;cursor:pointer;
+              color:#64748b;transition:border-color .2s,color .2s;
+              display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn-social:hover{border-color:#a855f7;color:#7c3aed}
+
+  .alert{width:100%;padding:10px 14px;border-radius:8px;font-size:.85rem;
+         margin-bottom:14px;display:none}
+  .alert.error{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;display:block}
+  .alert.success{background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;display:block}
+
+  .version{position:absolute;bottom:18px;right:24px;
+           font-size:.72rem;color:#cbd5e1}
+
+  @media(max-width:640px){
+    .card{flex-direction:column;width:95vw}
+    .left{width:100%;min-height:180px}
+    .tab-area{flex-direction:row}
+    .tab{border-radius:10px}
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <!-- LEFT -->
+  <div class="left">
+    <div class="left-top">
+      <h3>Follow</h3>
+      <a class="social-link" href="#"><i class="fab fa-github"></i> Github</a>
+      <a class="social-link" href="#"><i class="fab fa-twitter"></i> Twitter</a>
+      <a class="social-link" href="#"><i class="fab fa-behance"></i> Behance</a>
+      <a class="social-link" href="#"><i class="fab fa-dribbble"></i> Dribbble</a>
+    </div>
+
+    <div class="tab-area">
+      <div class="tab active" onclick="location.href='/login'">Login</div>
+      <div class="tab" onclick="location.href='/register'">Sign in</div>
+    </div>
+
+    <div class="left-footer">Copyright &copy; 2026 Review Analyzer</div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right" style="position:relative">
+    <div class="logo-wrap">
+      <!-- Hexagon logo matching the design -->
+      <div class="logo-hex">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="hg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#a855f7"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 4 L56 18 L56 46 L32 60 L8 46 L8 18 Z"
+                stroke="url(#hg)" stroke-width="3" fill="none"/>
+          <path d="M22 32 L28 38 L42 26" stroke="url(#hg)" stroke-width="3"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand">ReviewAI</div>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <form id="loginForm" style="width:100%" onsubmit="doLogin(event)">
+      <div class="form-group">
+        <i class="fas fa-user icon"></i>
+        <input type="email" id="email" placeholder="Email" required autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <i class="fas fa-lock icon"></i>
+        <input type="password" id="password" placeholder="Password" required autocomplete="current-password"/>
+        <button type="button" class="eye-btn" onclick="togglePwd()">
+          <i class="fas fa-eye" id="eyeIcon"></i>
+        </button>
+      </div>
+
+      <button type="submit" class="btn-main" id="loginBtn">Get started</button>
+    </form>
+
+    <div class="divider"><span></span></div>
+
+    <div class="social-btns">
+      <button class="btn-social">
+        <i class="fab fa-facebook" style="color:#1877f2"></i> Facebook
+      </button>
+      <button class="btn-social">
+        <i class="fab fa-google" style="color:#ea4335"></i> Google 
+      </button>
+    </div>
+
+    <span class="version">V1.0.0</span>
+  </div>
+</div>
+
+<script>
+function togglePwd(){
+  const inp = document.getElementById('password');
+  const ico = document.getElementById('eyeIcon');
+  if(inp.type === 'password'){
+    inp.type = 'text';
+    ico.className = 'fas fa-eye-slash';
+  } else {
+    inp.type = 'password';
+    ico.className = 'fas fa-eye';
+  }
+}
+
+function showAlert(msg, type){
+  const box = document.getElementById('alertBox');
+  box.textContent = msg;
+  box.className = 'alert ' + type;
+}
+
+async function doLogin(e){
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  btn.textContent = 'Signing in…';
+
+  const email    = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  try {
+    const res  = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({email, password})
+    });
+    const data = await res.json();
+
+    if(data.success){
+      showAlert('Login successful! Redirecting…', 'success');
+      setTimeout(() => location.href = '/', 800);
+    } else {
+      showAlert(data.error || 'Invalid credentials', 'error');
+    }
+  } catch(err){
+    showAlert('Server error. Please try again.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Get started';
+  }
+}
+</script>
+</body>
+</html>

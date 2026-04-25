@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Profile — ReviewAI</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f0f8;
+     display:flex;min-height:100vh}
+
+/* ── SIDEBAR (same as dashboard) ── */
+.sidebar{width:64px;min-height:100vh;background:#fff;display:flex;flex-direction:column;
+  align-items:center;padding:16px 0;gap:6px;
+  box-shadow:2px 0 12px rgba(124,58,237,.08);position:fixed;left:0;top:0;bottom:0;z-index:100}
+.sidebar-logo{width:40px;height:40px;margin-bottom:12px;cursor:pointer}
+.sidebar-logo svg{width:40px;height:40px}
+.nav-btn{width:44px;height:44px;border-radius:14px;border:none;background:transparent;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:#94a3b8;font-size:1.1rem;transition:all .2s}
+.nav-btn:hover{background:#f3f0ff;color:#7c3aed}
+.nav-btn.active{background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;
+  box-shadow:0 4px 14px rgba(124,58,237,.35)}
+.nav-btn.logout-btn{margin-top:auto;color:#94a3b8}
+.nav-btn.logout-btn:hover{background:#fee2e2;color:#ef4444}
+.sidebar-spacer{flex:1}
+
+/* ── MAIN ── */
+.main-wrap{margin-left:64px;flex:1;display:flex;flex-direction:column}
+
+/* ── TOP BAR ── */
+.topbar{height:68px;background:#fff;display:flex;align-items:center;gap:16px;
+  padding:0 28px;box-shadow:0 2px 12px rgba(124,58,237,.07);position:sticky;top:0;z-index:90}
+.topbar-brand{display:flex;align-items:center;gap:10px}
+.topbar-brand svg{width:36px;height:36px}
+.brand-name{font-size:1.25rem;font-weight:700;
+  background:linear-gradient(135deg,#7c3aed,#ec4899);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.topbar-logout{padding:8px 16px;border:none;border-radius:10px;
+  background:#fee2e2;color:#ef4444;font-size:.85rem;font-weight:600;
+  cursor:pointer;transition:background .2s}
+.topbar-logout:hover{background:#fecaca}
+.back-btn{padding:8px 16px;border:1.5px solid #e9e3ff;border-radius:10px;
+  background:#faf8ff;color:#7c3aed;font-size:.85rem;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s}
+.back-btn:hover{background:#f3f0ff}
+
+/* ── CONTENT ── */
+.content{flex:1;padding:32px;max-width:900px;margin:0 auto;width:100%}
+
+/* ── PROFILE CARD ── */
+.profile-hero{background:#fff;border-radius:20px;padding:36px;
+  box-shadow:0 4px 24px rgba(124,58,237,.09);margin-bottom:24px;
+  display:flex;align-items:center;gap:28px;position:relative;overflow:hidden}
+.profile-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:90px;
+  background:linear-gradient(135deg,#7c3aed,#ec4899);opacity:.08;border-radius:20px 20px 0 0}
+.avatar-wrap{position:relative;flex-shrink:0}
+.avatar-circle{width:90px;height:90px;border-radius:50%;
+  background:linear-gradient(135deg,#7c3aed,#ec4899);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.4rem;font-weight:700;color:#fff;
+  box-shadow:0 6px 20px rgba(124,58,237,.35);position:relative;z-index:1}
+.avatar-edit{position:absolute;bottom:2px;right:2px;width:26px;height:26px;
+  border-radius:50%;background:#fff;border:2px solid #e9e3ff;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:.7rem;color:#7c3aed;z-index:2;
+  box-shadow:0 2px 6px rgba(0,0,0,.1);transition:all .2s}
+.avatar-edit:hover{background:#f3f0ff}
+.profile-info{flex:1}
+.profile-name{font-size:1.6rem;font-weight:700;color:#1e293b}
+.profile-email{font-size:.9rem;color:#64748b;margin-top:4px}
+.profile-badge{display:inline-flex;align-items:center;gap:6px;margin-top:10px;
+  padding:4px 12px;border-radius:99px;background:#ede9fe;color:#7c3aed;
+  font-size:.78rem;font-weight:600}
+.profile-stats{display:flex;gap:24px;margin-top:16px}
+.stat-item{text-align:center}
+.stat-num{font-size:1.4rem;font-weight:700;color:#1e293b}
+.stat-lbl{font-size:.75rem;color:#94a3b8;margin-top:2px}
+
+/* ── FORM CARDS ── */
+.form-card{background:#fff;border-radius:16px;padding:28px 32px;
+  box-shadow:0 4px 20px rgba(124,58,237,.07);margin-bottom:20px}
+.form-card h3{font-size:1rem;font-weight:700;color:#1e293b;margin-bottom:20px;
+  display:flex;align-items:center;gap:8px}
+.form-card h3 i{color:#a855f7;font-size:.95rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:.82rem;font-weight:600;color:#64748b;letter-spacing:.3px}
+.form-group input{padding:10px 14px;border:1.5px solid #e9e3ff;border-radius:10px;
+  font-size:.93rem;outline:none;background:#faf8ff;color:#1e293b;transition:border-color .2s}
+.form-group input:focus{border-color:#a855f7;background:#fff}
+.form-group input:disabled{background:#f8f8f8;color:#94a3b8;cursor:not-allowed}
+
+.btn-save{padding:11px 28px;border:none;border-radius:10px;
+  background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;
+  font-size:.93rem;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;gap:8px;transition:opacity .2s;
+  box-shadow:0 4px 14px rgba(124,58,237,.3)}
+.btn-save:hover{opacity:.9}
+.btn-save:disabled{opacity:.6;cursor:not-allowed}
+.btn-cancel{padding:11px 22px;border:1.5px solid #e9e3ff;border-radius:10px;
+  background:#fff;color:#64748b;font-size:.93rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-cancel:hover{background:#f8f8f8}
+
+/* ── ALERT ── */
+.dash-alert{padding:12px 18px;border-radius:12px;font-size:.88rem;font-weight:500;
+  display:none;align-items:center;gap:10px;margin-bottom:16px}
+.dash-alert.error{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;display:flex}
+.dash-alert.success{background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;display:flex}
+
+/* ── DANGER ZONE ── */
+.danger-card{background:#fff;border-radius:16px;padding:24px 32px;
+  box-shadow:0 4px 20px rgba(239,68,68,.07);border:1px solid #fee2e2}
+.danger-card h3{font-size:1rem;font-weight:700;color:#ef4444;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px}
+.danger-card p{font-size:.88rem;color:#64748b;margin-bottom:16px}
+.btn-danger{padding:10px 22px;border:1.5px solid #fca5a5;border-radius:10px;
+  background:#fff;color:#ef4444;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-danger:hover{background:#fee2e2}
+
+@media(max-width:640px){
+  .form-grid{grid-template-columns:1fr}
+  .profile-hero{flex-direction:column;text-align:center}
+  .profile-stats{justify-content:center}
+  .content{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo" onclick="location.href='/'">
+    <svg viewBox="0 0 40 40" fill="none">
+      <defs>
+        <linearGradient id="hg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#7c3aed"/>
+          <stop offset="100%" stop-color="#ec4899"/>
+        </linearGradient>
+      </defs>
+      <path d="M20 3 L35 11.5 L35 28.5 L20 37 L5 28.5 L5 11.5 Z"
+            stroke="url(#hg)" stroke-width="2.5" fill="none"/>
+      <path d="M13 20 L17.5 24.5 L27 15.5" stroke="url(#hg)" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <button class="nav-btn" title="Dashboard" onclick="location.href='/'"><i class="fas fa-house"></i></button>
+  <button class="nav-btn active" title="Profile"><i class="fas fa-user"></i></button>
+  <div class="sidebar-spacer"></div>
+  <button class="nav-btn logout-btn" title="Logout" onclick="location.href='/logout'">
+    <i class="fas fa-right-from-bracket"></i>
+  </button>
+</aside>
+
+<!-- MAIN -->
+<div class="main-wrap">
+  <header class="topbar">
+    <div class="topbar-brand" onclick="location.href='/'">
+      <svg viewBox="0 0 36 36" fill="none">
+        <defs>
+          <linearGradient id="hg2" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#7c3aed"/>
+            <stop offset="100%" stop-color="#ec4899"/>
+          </linearGradient>
+        </defs>
+        <path d="M18 2.5 L31.5 10 L31.5 26 L18 33.5 L4.5 26 L4.5 10 Z"
+              stroke="url(#hg2)" stroke-width="2.2" fill="none"/>
+        <path d="M11.5 18 L15.5 22 L24.5 13.5" stroke="url(#hg2)" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">ReviewAI</span>
+    </div>
+    <div class="topbar-right">
+      <button class="back-btn" onclick="location.href='/'">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+      <button class="topbar-logout" onclick="location.href='/logout'">
+        <i class="fas fa-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="content">
+    <div id="alertBox" class="dash-alert"></div>
+
+    <!-- Profile Hero -->
+    <div class="profile-hero">
+      <div class="avatar-wrap">
+        <div class="avatar-circle" id="avatarCircle">{{ user_name[0] | upper }}</div>
+        <div class="avatar-edit" title="Change avatar"><i class="fas fa-pen"></i></div>
+      </div>
+      <div class="profile-info">
+        <div class="profile-name" id="displayName">{{ user_name }}</div>
+        <div class="profile-email" id="displayEmail">{{ user_email }}</div>
+        <div class="profile-badge"><i class="fas fa-shield-halved"></i> Verified Member</div>
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-num" id="statAnalyses">—</div>
+            <div class="stat-lbl">Analyses</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="statCached">—</div>
+            <div class="stat-lbl">Cached</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">BERT</div>
+            <div class="stat-lbl">AI Model</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Profile -->
+    <div class="form-card">
+      <h3><i class="fas fa-user-pen"></i> Edit Profile</h3>
+      <form id="profileForm" onsubmit="saveProfile(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>FULL NAME</label>
+            <input type="text" id="inputName" value="{{ user_name }}" required/>
+          </div>
+          <div class="form-group">
+            <label>EMAIL ADDRESS</label>
+            <input type="email" id="inputEmail" value="{{ user_email }}" disabled/>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:20px">
+          <button type="submit" class="btn-save" id="saveBtn">
+            <i class="fas fa-check"></i> Save Changes
+          </button>
+          <button type="button" class="btn-cancel" onclick="resetForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Change Password -->
+    <div class="form-card">
+      <h3><i class="fas fa-lock"></i> Change Password</h3>
+      <form id="pwdForm" onsubmit="changePassword(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>CURRENT PASSWORD</label>
+            <input type="password" id="currentPwd" placeholder="Enter current password"/>
+          </div>
+          <div class="form-group">
+            <label>NEW PASSWORD</label>
+            <input type="password" id="newPwd" placeholder="Min 6 characters" minlength="6"/>
+          </div>
+          <div class="form-group">
+            <label>CONFIRM NEW PASSWORD</label>
+            <input type="password" id="confirmPwd" placeholder="Repeat new password"/>
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <button type="submit" class="btn-save" id="pwdBtn">
+            <i class="fas fa-key"></i> Update Password
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="danger-card">
+      <h3><i class="fas fa-triangle-exclamation"></i> Danger Zone</h3>
+      <p>Clearing the cache removes all stored analysis results. This cannot be undone.</p>
+      <button class="btn-danger" onclick="clearAllCache()">
+        <i class="fas fa-trash"></i> Clear All Cache
+      </button>
+    </div>
+  </main>
+</div>
+
+<script>
+function showAlert(msg, type){
+  const box = document.getElementById('alertBox');
+  box.className = 'dash-alert ' + type;
+  box.innerHTML = `<i class="fas fa-${type==='error'?'exclamation-triangle':'check-circle'}"></i> ${msg}`;
+  box.style.display = 'flex';
+  setTimeout(()=>{ box.style.display='none'; }, 4000);
+}
+
+// Load cache stats for profile stats
+async function loadStats(){
+  try {
+    const res  = await fetch('/api/cache/stats');
+    const json = await res.json();
+    const d    = json.data || {};
+    document.getElementById('statAnalyses').textContent = d.total_entries ?? '0';
+    document.getElementById('statCached').textContent   = d.active_entries ?? '0';
+  } catch(e){}
+}
+loadStats();
+
+async function saveProfile(e){
+  e.preventDefault();
+  const btn  = document.getElementById('saveBtn');
+  const name = document.getElementById('inputName').value.trim();
+  if(!name){ showAlert('Name cannot be empty.', 'error'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+
+  try {
+    const res  = await fetch('/api/auth/update-profile', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({name})
+    });
+    const json = await res.json();
+    if(json.success){
+      document.getElementById('displayName').textContent = name;
+      document.getElementById('avatarCircle').textContent = name[0].toUpperCase();
+      showAlert('Profile updated successfully!', 'success');
+    } else {
+      showAlert(json.error || 'Update failed.', 'error');
+    }
+  } catch(err){
+    showAlert('Server error.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-check"></i> Save Changes';
+  }
+}
+
+function resetForm(){
+  document.getElementById('inputName').value = document.getElementById('displayName').textContent;
+}
+
+async function changePassword(e){
+  e.preventDefault();
+  const btn     = document.getElementById('pwdBtn');
+  const current = document.getElementById('currentPwd').value;
+  const newPwd  = document.getElementById('newPwd').value;
+  const confirm = document.getElementById('confirmPwd').value;
+
+  if(!current || !newPwd || !confirm){ showAlert('All password fields are required.', 'error'); return; }
+  if(newPwd !== confirm){ showAlert('New passwords do not match.', 'error'); return; }
+  if(newPwd.length < 6){ showAlert('Password must be at least 6 characters.', 'error'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating…';
+
+  try {
+    const res  = await fetch('/api/auth/change-password', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({current_password: current, new_password: newPwd})
+    });
+    const json = await res.json();
+    if(json.success){
+      showAlert('Password changed successfully!', 'success');
+      document.getElementById('pwdForm').reset();
+    } else {
+      showAlert(json.error || 'Password change failed.', 'error');
+    }
+  } catch(err){
+    showAlert('Server error.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-key"></i> Update Password';
+  }
+}
+
+async function clearAllCache(){
+  if(!confirm('Clear all cached analysis results?')) return;
+  const res  = await fetch('/api/cache/clear', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+  const json = await res.json();
+  showAlert(json.success ? 'Cache cleared.' : 'Failed to clear cache.', json.success ? 'success' : 'error');
+  loadStats();
+}
+</script>
+</body>
+</html>
